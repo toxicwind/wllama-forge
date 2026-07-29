@@ -1,0 +1,28 @@
+name: sync-upstream
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: fetch + merge upstream
+        run: |
+          git config user.name "wllama-forge-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git remote add upstream https://github.com/ngxson/wllama.git || git remote set-url upstream https://github.com/ngxson/wllama.git
+          git fetch upstream
+          git merge upstream/master --allow-unrelated-histories --no-edit || {
+            echo "::warning::merge conflict - resolve manually"
+            exit 1
+          }
+          git push origin main
+
